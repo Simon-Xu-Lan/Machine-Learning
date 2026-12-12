@@ -1,0 +1,344 @@
+# MIT Machine Learning — Memory Notes
+
+**Topic:** Perceptron, Large Margin Classification, Hinge Loss & Optimization
+
+**Source:** MIT ML - Google Docs.pdf (11 pages)
+
+---
+
+## 1. Linear Classifier — 线性分类器
+
+**Definition:** A classifier that makes predictions based on a linear decision function.
+
+### Key Formulas
+
+$$f(x)=\theta^Tx+\theta_0$$
+
+$$h(x)=\operatorname{sign}(f(x))$$
+
+| Symbol | Meaning |
+|---|---|
+| $x$ | Feature Vector（特征向量） |
+| $\theta$ | Weight Vector（权重向量） |
+| $\theta_0$ | Offset / Bias（偏置） |
+| $f(x)$ | Decision Function（决策函数） |
+| $h(x)$ | Classifier（分类器） |
+| $y$ | True Label（真实标签，±1） |
+
+**Decision Boundary（决策边界）：**
+
+$$\boxed{\theta^Tx+\theta_0=0}$$
+
+- $\theta$ 是决策边界的 Normal Vector（法向量），决定边界方向及正类所在的一侧。
+- 固定 $\theta$ 时，$\theta_0$ 控制边界相对于原点的位置。
+- 当 $\theta_0=0$ 且 $\theta\ne0$ 时，决策边界经过原点。
+
+---
+
+## 2. Perceptron Algorithm — 感知机算法
+
+**Source:** Pages 1–2.
+
+### 2.1 Functional Margin / Leeway
+
+$$\boxed{z=y(\theta^Tx+\theta_0)}$$
+
+| Condition | Interpretation |
+|---|---|
+| $z>0$ | Correct classification |
+| $z=0$ | On the decision boundary |
+| $z<0$ | Incorrect classification |
+
+MIT 将 $z\leq0$ 视为需要更新的条件。
+
+### 2.2 Perceptron Without Offset
+
+初始化 $\theta=\mathbf{0}$。当 $y\theta^Tx\leq0$ 时：
+
+$$\boxed{\theta\leftarrow\theta+yx}$$
+
+### 2.3 Perceptron With Offset
+
+初始化 $\theta=\mathbf{0},\ \theta_0=0$。当 $y(\theta^Tx+\theta_0)\leq0$ 时：
+
+$$\boxed{\begin{aligned}\theta&\leftarrow\theta+yx\\\theta_0&\leftarrow\theta_0+y\end{aligned}}$$
+
+### 2.4 Training Error After Update
+
+对于当前用于更新的样本，Training Error 可以保持不变或减少，但不会增加。
+
+**数学补充：**
+
+$$\begin{aligned}z_{new}&=y[(\theta+yx)^Tx+\theta_0+y]\\&=z_{old}+\|x\|^2+1\end{aligned}$$
+
+因此，有偏置的更新一定增加当前样本的分类余量，但不保证一次更新就能正确分类，也不保证其他样本的误差减少。
+
+---
+
+## 3. Dot Product & Projection — 点积与投影
+
+**Source:** Pages 3–4.
+
+**Definition:** The dot product measures directional alignment between vectors, accounting for their magnitudes.
+
+$$a^Tb=\sum_{j=1}^{d}a_jb_j=\|a\|\|b\|\cos\phi$$
+
+**Scalar Projection（标量投影）：**
+
+$$\boxed{\operatorname{comp}_a(b)=\frac{a^Tb}{\|a\|}}$$
+
+原始例子：$a=(4,0)$，$b=(3,4)$。
+
+$$a^Tb=12,\qquad \frac{a^Tb}{\|a\|}=\frac{12}{4}=3$$
+
+**Memory Tip:** 点积除以投影方向向量的范数，得到带符号的标量投影。
+
+---
+
+## 4. Point-to-Hyperplane Distance — 点到超平面的距离
+
+**Source:** Page 3.
+
+对于超平面 $\theta^Tx+\theta_0=0$，且 $\theta\ne0$：
+
+$$\boxed{d(x_p)=\frac{|\theta^Tx_p+\theta_0|}{\|\theta\|}}$$
+
+- 分子：Decision Score 的绝对值。
+- 分母：Normal Vector 的范数。
+- 整个公式：点到边界的最短垂直距离。
+
+---
+
+## 5. Large Margin Classifier — 大间隔分类器
+
+**Source:** Pages 4–9.
+
+**Definition:** A classifier that seeks a large separation margin between classes.
+
+大间隔分类器通常对小幅特征扰动更稳健。
+
+### 5.1 Three Boundaries
+
+| Boundary | Equation |
+|---|---|
+| Positive Margin Boundary | $\theta^Tx+\theta_0=1$ |
+| Decision Boundary | $\theta^Tx+\theta_0=0$ |
+| Negative Margin Boundary | $\theta^Tx+\theta_0=-1$ |
+
+三条边界共享法向量 $\theta$，因此相互平行。
+
+### 5.2 Margin Distance
+
+单侧间隔：
+
+$$\boxed{d=\frac{1}{\|\theta\|}}$$
+
+总间隔宽度：
+
+$$\boxed{W=\frac{2}{\|\theta\|}}$$
+
+推导：在正、负 Margin Boundary 上分别有 $f(x)=1$ 和 $f(x)=-1$，代入点到超平面的距离公式，两侧距离均为 $1/\|\theta\|$。
+
+### 5.3 Weight Norm and Margin
+
+$$\|\theta\|\uparrow\Rightarrow W\downarrow$$
+
+$$\|\theta\|\downarrow\Rightarrow W\uparrow$$
+
+在满足分类约束且权重非零时：
+
+$$\boxed{\max\frac{1}{\|\theta\|}\Longleftrightarrow\min\frac12\|\theta\|^2}$$
+
+注意：仅缩小权重并不能保证分类效果，必须同时考虑损失。
+
+---
+
+## 6. Loss Function — 损失函数
+
+**Source:** Pages 9–10.
+
+令 $z=y(\theta^Tx+\theta_0)$。
+
+### 6.1 Perceptron Loss
+
+MIT 笔记采用：
+
+$$\boxed{L_p(z)=\max(1,1-z)}$$
+
+与常见定义 $\max(0,-z)$ 相差常数 1，因此具有相同的最小化解。
+
+### 6.2 Hinge Loss
+
+$$\boxed{L_h(z)=\max(0,1-z)}$$
+
+$$L_h(z)=\begin{cases}1-z,&z<1\\0,&z\geq1\end{cases}$$
+
+### 6.3 Comparison
+
+| Property | Perceptron Loss (MIT) | Hinge Loss |
+|---|---|---|
+| Formula | $\max(1,1-z)$ | $\max(0,1-z)$ |
+| Minimum Loss | 1 | 0 |
+| Update Condition | $z\leq0$ | $z<1$ |
+| Kink（不可微点） | $z=0$ | $z=1$ |
+| Update Direction | $yx$ | $yx$ |
+| Goal | Correct classification | Correct classification with sufficient margin |
+
+**Key Takeaway:** Perceptron 在分类正确后停止损失驱动的更新，而 Hinge Loss 在分类正确但余量不足时仍会更新。表中采用附件的边界更新约定，且不包含正则化项。
+
+**数学补充：** 两个损失函数的折点均不可微，因为左导数为 −1，右导数为 0；可使用次梯度（Subgradient）$[-1,0]$。
+
+---
+
+## 7. Regularization — 正则化
+
+**Source:** Page 9.
+
+**Definition:** A penalty added to the optimization objective to discourage undesirable model complexity.
+
+MIT 使用 L2 Regularization：
+
+$$\boxed{R(\theta)=\frac{\lambda}{2}\|\theta\|^2}$$
+
+其中 $\|\theta\|^2=\sum_{j=1}^d\theta_j^2$，$\lambda>0$ 为 Regularization Parameter。
+
+| Parameter | Interpretation |
+|---|---|
+| Larger $\lambda$ | 更重视正则化，倾向较小的权重范数 |
+| Smaller $\lambda$ | 更重视训练数据拟合 |
+| $\lambda=0$ | 无正则化惩罚（补充说明） |
+
+---
+
+## 8. Objective Function — 目标函数
+
+**Source:** Page 9, MIT slide “Large margin as optimization”.
+
+$$\boxed{J(\theta,\theta_0)=\frac1n\sum_{i=1}^{n}\max(0,1-y_i(\theta^Tx_i+\theta_0))+\frac{\lambda}{2}\|\theta\|^2}$$
+
+**Objective Function = Average Loss + Regularization**
+
+- Average Hinge Loss：惩罚分类错误和余量不足。
+- Regularization：惩罚过大的权重范数，鼓励较大间隔。
+
+$$\boxed{(\theta^*,\theta_0^*)=\arg\min_{\theta,\theta_0}J(\theta,\theta_0)}$$
+
+注意：该公式只对 $\theta$ 正则化，不惩罚 $\theta_0$。
+
+---
+
+## 9. Gradient Descent & SGD — 梯度下降
+
+**Source:** Pages 10–11. 以下通用更新公式为数学补充。
+
+**Gradient Descent:** An iterative optimization method that updates parameters in the negative gradient direction.
+
+$$\boxed{\theta\leftarrow\theta-\eta\nabla_\theta J}$$
+
+$\eta$ is the Learning Rate（学习率）。不可微点可采用次梯度。
+
+**Stochastic Gradient Descent (SGD):** Estimates the gradient using a randomly sampled training example.
+
+| Method | Data Used per Update |
+|---|---|
+| Batch Gradient Descent | 全部训练样本 |
+| SGD | 一个随机样本 |
+| Mini-batch SGD | 一小批样本 |
+
+对于不含正则化项的损失，在满足更新条件时：
+
+$$\theta\leftarrow\theta+\eta yx$$
+
+Perceptron：$z\leq0$；Hinge Loss：$z<1$。
+
+---
+
+## 10. Final Memory Sheet — 必背公式
+
+| Concept | Formula |
+|---|---|
+| Decision Function | $f(x)=\theta^Tx+\theta_0$ |
+| Decision Boundary | $f(x)=0$ |
+| Prediction | $h(x)=\operatorname{sign}(f(x))$ |
+| Functional Margin | $z=yf(x)$ |
+| Perceptron Update | $\theta\leftarrow\theta+yx$ |
+| Offset Update | $\theta_0\leftarrow\theta_0+y$ |
+| Dot Product | $a^Tb=\|a\|\|b\|\cos\phi$ |
+| Scalar Projection | $a^Tb/\|a\|$ |
+| Point-to-Boundary Distance | $\frac{\lvert f(x)\rvert}{\|\theta\|}$ |
+| Margin Boundaries | $f(x)=\pm1$ |
+| Single Margin Distance | $1/\|\theta\|$ |
+| Total Margin Width | $2/\|\theta\|$ |
+| Perceptron Loss (MIT) | $\max(1,1-z)$ |
+| Hinge Loss | $\max(0,1-z)$ |
+| Regularization | $\frac{\lambda}{2}\|\theta\|^2$ |
+| Objective Function | Average Loss + Regularization |
+| Gradient Descent | $\theta\leftarrow\theta-\eta\nabla J$ |
+
+---
+
+## 11. Knowledge Architecture — 知识体系
+
+```text
+Linear Classifier
+    ↓ Define prediction rule
+Perceptron Algorithm
+    ↓ Correct classification mistakes
+Geometric Margin
+    ↓ Encourage robust separation
+Hinge Loss
+    ↓ Penalize insufficient margin
+Regularization
+    ↓ Control weight norm
+Objective Function
+    ↓ Balance fit and margin
+Gradient Descent / SGD
+    ↓ Optimize model parameters
+Trained Model
+```
+
+---
+
+## 12. Active Recall — 主动回忆
+
+1. 为什么 $\theta$ 是决策边界的法向量？
+2. Perceptron 什么时候更新参数？
+3. 一次 Perceptron Update 是否保证所有样本误差减少？
+4. 点到决策边界的距离公式是什么？
+5. 两条 Margin Boundaries 的距离是多少？
+6. 为什么减小权重范数可以扩大 Margin？
+7. Perceptron Loss 与 Hinge Loss 的核心区别是什么？
+8. 两个损失函数分别在哪里不可微？
+9. 为什么 Objective Function 需要 Regularization？
+10. SGD 与 Batch Gradient Descent 的区别是什么？
+
+### Answer Key
+
+1. 边界上任意两点之差与 $\theta$ 的点积为零。
+2. $z\leq0$。
+3. 不保证，只能保证当前更新样本的分类余量不减少。
+4. $\lvert f(x)\rvert/\|\theta\|$。
+5. $2/\|\theta\|$。
+6. 固定决策边界和法向方向时，间隔宽度与权重范数成反比；仍需考虑分类损失。
+7. Hinge Loss 对分类正确但余量不足的样本仍施加惩罚。
+8. 分别为 $z=0$ 和 $z=1$。
+9. 平衡训练数据拟合与权重范数，鼓励较大间隔。
+10. SGD 使用一个随机样本估计梯度，Batch Gradient Descent 使用全部训练样本。
+
+---
+
+## Final Takeaway
+
+- **Perceptron:** Classify correctly（正确分类）。
+- **Large Margin Classifier:** Classify robustly（稳健分类）。
+- **Regularized Optimization:** Balance loss and margin（平衡损失与间隔）。
+
+三个核心记忆公式：
+
+$$\boxed{z=y(\theta^Tx+\theta_0)}$$
+
+$$\boxed{W=\frac{2}{\|\theta\|}}$$
+
+$$\boxed{J=\frac1n\sum_{i=1}^{n}\max(0,1-z_i)+\frac{\lambda}{2}\|\theta\|^2}$$
+
+以上以附件为基础；额外推导及通用优化知识已标明为补充。未引入 Kernel SVM 或 Dual Problem 等后续课程内容。
