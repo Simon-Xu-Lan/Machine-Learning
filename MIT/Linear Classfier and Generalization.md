@@ -5,7 +5,7 @@
 
 ## 1. Linear Classifier
 
-$$f(x)=\theta^Tx+\theta_0,\qquad h(x)=\operatorname{sign}(f(x))$$
+$f(x)=\theta^Tx+\theta_0,\qquad h(x)=\operatorname{sign}(f(x))$
 
 - $x$: feature vector; $y\in\{-1,+1\}$: true label.
 - $\theta$: weight vector, normal to the decision boundary.
